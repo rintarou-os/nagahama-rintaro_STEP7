@@ -9,7 +9,7 @@ where created_at >= '2024-01-01'
 and created_at <'2025';
 
 --3
-select 
+select *
 from `users`
 where `age` < '30'
 and gender = 'female';
@@ -17,7 +17,7 @@ and gender = 'female';
 --4
 select
 product_name,price
-from `product`;
+from `products`;
 
 --5
 SELECT users.name, orders.order_date
@@ -71,7 +71,7 @@ ON orders.id = order_items.order_id
 JOIN products
 ON order_items.product_id = products.id
 group by users.id,users.name
-group by total desc
+order by total desc
 limit 1;
 
 --10
@@ -86,13 +86,12 @@ group by products.id,products.product_name;
 
 --11
 select
-`users` *
+users. *
 from  
 `users`
 left JOIN
 `orders`
-on
-users.id = orders.users_id
+on users.id = orders.user_id
 where orders.id is null;
 
 --12
@@ -156,7 +155,7 @@ select
 products.*
 from `products`
 left join `order_items`
-on products.id, = order_items.product.id
+on products.id, = order_items.product_id
 where order_items.id is null;
 
 --18
@@ -176,7 +175,9 @@ join(
     sum(products.price * order_items.quantity)as order_total
     from `orders`
     join `orders_items`
-    on order.id = order_items.order_id
+    on orders.id = order_items.order_id
+    join products
+    on order_items.product_id = products.id
     group by orders.id
 )as order_totals
 on orders.id = order_totals.order_id
@@ -189,7 +190,7 @@ max(orders.order_date)as latest_order_date
 from `users`
 join `orders`
 on users.id = orders.user_id
-group by user.id,users.name;
+group by users.id,users.name;
 
 --21
 insert into users(id, name, age, gender, created_at)
@@ -219,27 +220,9 @@ set price = price * 1.1;
 --27
 update orders
 set order_date = '2024-05-01'
-where order_date < '2024-05-01';
+where order_date <= '2024-05-31';
 
 --28
-DELETE FROM order_items
-WHERE order_id IN (
-  SELECT id
-  FROM orders
-  WHERE user_id = (
-    SELECT id
-    FROM users
-    WHERE name = '高橋健一'
-  )
-);
-
-DELETE FROM orders
-WHERE user_id = (
-  SELECT id
-  FROM users
-  WHERE name = '高橋健一'
-);
-
 delete from users
 where name='高橋健一';
 
